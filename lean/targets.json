@@ -9,5 +9,33 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261207-223148-A1F1-AcharyyaConjecture20PointwiseEquality",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every $n,k\\in\\mathbb N$ and every standard type B set partition $\\pi\\in S_B(\\langle n\\rangle,k)$, determine whether\n$$\nrcb_B(f(\\pi))=ros_B(\\pi)+k(k-1).\n$$\n\nWrite $m_j=\\min_{x\\in S_j}|x|$ and $M_j=\\max_{x\\in S_j}|x|$ for the blocks of the partition on which a statistic is evaluated. Definition 12 counts the pairs $(s,S_j)$ with $s\\in S_i$ for some $i<j$, using $s\\ge m_j$ for $ros_B$ and $0<s\\le M_j$ for $rcb_B$.\n\nThe map $f$ first complements every letter as in Definition 13. It fixes $0$ and sends $i$ to $n+1-i$ and $-i$ to $-(n+1-i)$ for $1\\le i\\le n$. It then standardizes the complemented partition. Keep the zero block first, put the positive absolute minimum of each nonzero pair in its even-indexed block, and sort the pairs by increasing absolute minimum.",
+          "title": "The Pointwise Equality in Acharyya’s Conjecture 20 for Type B Set Partitions",
+          "value": "The pointwise equality tests whether complementation followed by standardization sends each partition’s right-opener count to its image’s right-closer count with the shift k(k−1). Combined with the bijection in Lemma 19 and the inversion generating function in Theorem 9, the identity would yield the proposed generating-function formula."
+        },
+        "zh": {
+          "statement": "对任意 $n,k\\in\\mathbb N$ 和任意标准 B 型集合划分 $\\pi\\in S_B(\\langle n\\rangle,k)$，判断下列逐点等式是否成立。\n$$\nrcb_B(f(\\pi))=ros_B(\\pi)+k(k-1).\n$$\n\n对于所计算统计量的划分中的每个块 $S_j$，记 $m_j=\\min_{x\\in S_j}|x|$、$M_j=\\max_{x\\in S_j}|x|$。定义 12 统计满足 $s\\in S_i$（某个 $i<j$）的数与块对 $(s,S_j)$。$ros_B$ 要求 $s\\ge m_j$，$rcb_B$ 要求 $0<s\\le M_j$。\n\n映射 $f$ 先按定义 13 逐元素取补。它固定 $0$，并对 $1\\le i\\le n$ 将 $i$ 送到 $n+1-i$，将 $-i$ 送到 $-(n+1-i)$。随后将取补后的划分标准化。零块仍置于首位，每对非零块的正绝对最小值置于偶数下标的块中，再按绝对最小值递增排列各对块。",
+          "title": "Acharyya 猜想 20 的逐点等式（B 型集合划分）",
+          "value": "该等式检验逐元素取补再标准化能否将每个划分的右开块统计量变成像划分的右闭块统计量，且差恒为 k(k−1)。若等式成立，结合引理 19 的双射和定理 9 的逆序数生成函数即可得到随后写出的生成函数公式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Amrita Acharyya"
+        ],
+        "locator": "arXiv:2404.14439v1, §2, Conjecture 20, first sentence. Definitions 7, 12(1), 12(4), 13 and Lemma 19 supply the domain, statistics and map.",
+        "path": "README.md",
+        "prior_credit": "Acharyya poses the pointwise assertion. Definition 7 credits Bruce E. Sagan and Joshua P. Swanson for the signed-partition conventions. Definition 12 adapts statistics of Einar Steingrímsson.",
+        "revision": "f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
+        "sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3"
+      },
+      "state": "preparing",
+      "target_digest": "b5fe2050df5b83f02945671b87a29906f4370ef3d1398afe0ce7f2ce78103cac"
+    }
+  }
 }
