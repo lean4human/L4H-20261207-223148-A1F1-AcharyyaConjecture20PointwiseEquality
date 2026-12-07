@@ -24,6 +24,30 @@
           "value": "该等式检验逐元素取补再标准化能否将每个划分的右开块统计量变成像划分的右闭块统计量，且差恒为 k(k−1)。若等式成立，结合引理 19 的双射和定理 9 的逆序数生成函数即可得到随后写出的生成函数公式。"
         }
       },
+      "review": {
+        "boundary_cases": "At n=0 the only admissible k is zero. At k=0 both statistics and the shift vanish for the single full zero block. For any admissible input, out-of-bounds access and empty extrema cannot affect the calculations.",
+        "correspondence": {
+          "conclusion": "The expression is the universal positive equation with rcb on f(π), ros on π and the shift k(k−1).",
+          "correspondence": "The two finite filters encode (s,S_j) by (s,j). Complement preserves signed pairs and disjointness, and positive minima determine both the orientation and the unique order after complementation.",
+          "definitions": "Definition 7 fixes the signed block structure and standard order. Definition 12(1) and (4) fix both inclusive signed pair counts, with the maximum defined just before Definition 12. Definition 13 and Lemma 19 fix the signed complement and its standardization.",
+          "hypotheses": "Standard implements exactly the partition of the closed signed interval into 2k+1 nonempty disjoint blocks with the zero, partner, orientation and minimum-order conditions.",
+          "reviewer": "site-review-tmTlizsCwMSSC2IVNkHvMM7BrrzaDXz3mAPM5rrh6Ss",
+          "scope": "The fixed-version first sentence of Conjecture 20 has the same pointwise scope as the journal’s Conjecture 3.16 first sentence. The subsequent generating-function assertion and the separate results in Lemma 19 have their own scope.",
+          "source_statement": "Thmtheorem20 “We have that rcb_{B}(f(\\pi))=ros_{B}(\\pi)+k(k-1) for all \\pi\\in S_{B}(\\langle n\\rangle,k) .”"
+        },
+        "dependencies": "The frozen Lean target imports Mathlib finset extrema, finset cardinality, integer intervals and list sorting. It builds its own source definitions on those imports. The paper dependencies are Definitions 7, 12(1), 12(4), 13 and Lemma 19.",
+        "domains": "Natural n and k, signed integer letters in [−n,n], nonempty finite signed blocks, and zero-based finite block positions. Nonemptiness and disjointness imply k≤n.",
+        "evidence": {
+          "audit_sha256": "f2d403fa64772291fe09d620552b84af459cb3743d97f00f25c450ebcc8f2b06",
+          "owner_pull_request": 1,
+          "proposal_sha256": "227bdad58344eecae73a5526df2d0e5ab9faa79b1ab45e8cf478c893f90e516f"
+        },
+        "nonvacuity": "For any 0≤k≤n take the singleton negative/positive pairs for 1 through k and put the other letters, including zero, in S₀. The admissible n=3,k=1 mixed-sign example also gives genuinely different counts.",
+        "preparer": "site-publication-f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
+        "reviewer": "site-review-tmTlizsCwMSSC2IVNkHvMM7BrrzaDXz3mAPM5rrh6Ss",
+        "source_sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3",
+        "target_digest": "b5fe2050df5b83f02945671b87a29906f4370ef3d1398afe0ce7f2ce78103cac"
+      },
       "source": {
         "authors": [
           "Amrita Acharyya"
@@ -34,7 +58,7 @@
         "revision": "f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
         "sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "b5fe2050df5b83f02945671b87a29906f4370ef3d1398afe0ce7f2ce78103cac"
     }
   }

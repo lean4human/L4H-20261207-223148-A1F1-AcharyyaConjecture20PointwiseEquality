@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\langle n\\rangle=\\{-n,-n+1,\\ldots,n\\}$. The ordered blocks $\\pi=(S_0,\\ldots,S_{2k})$ are nonempty, pairwise disjoint and cover $\\langle n\\rangle$.",
+      "id": "partition-domain",
+      "lean_fragment": "private def Standard (n k : ℕ) (pi : Blocks) : Prop :=\n  pi.length = 2 * k + 1 ∧\n  (∀ i ∈ Finset.range pi.length, (block pi i).Nonempty) ∧\n  (∀ i ∈ Finset.range pi.length, ∀ j ∈ Finset.range pi.length,\n    i ≠ j → Disjoint (block pi i) (block pi j)) ∧\n  ((Finset.range pi.length).biUnion (block pi) = Finset.Icc (-(n : ℤ)) (n : ℤ)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The zero block satisfies $0\\in S_0$ and $S_0=-S_0$.",
+      "id": "signed-blocks",
+      "lean_fragment": "  0 ∈ block pi 0 ∧ negate (block pi 0) = block pi 0 ∧\n  (∀ r ∈ Finset.range k, block pi (2 * r + 2) = negate (block pi (2 * r + 1))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $m_j=\\min_{x\\in S_j}|x|$ and $M_j=\\max_{x\\in S_j}|x|$",
+      "id": "absolute-extrema",
+      "lean_fragment": "/-- The minimum of the absolute values; the empty-set default is irrelevant. -/\nprivate def minAbs (S : Finset ℤ) : ℕ := (S.image Int.natAbs).min.untopD 0\n\n/-- The maximum of the absolute values. -/\nprivate def maxAbs (S : Finset ℤ) : ℕ := S.sup Int.natAbs",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each $1\\le r\\le k$, $S_{2r}=-S_{2r-1}$ and $m_{2r}\\in S_{2r}$, with $0=m_0<m_2<\\cdots<m_{2k}$.",
+      "id": "standard-order",
+      "lean_fragment": "  (∀ r ∈ Finset.range k, block pi (2 * r + 2) = negate (block pi (2 * r + 1))) ∧\n  (∀ r ∈ Finset.range k, (minAbs (block pi (2 * r + 2)) : ℤ) ∈\n    block pi (2 * r + 2)) ∧\n  minAbs (block pi 0) = 0 ∧\n  (∀ r ∈ Finset.range (k + 1), ∀ t ∈ Finset.range (k + 1), r < t →\n    minAbs (block pi (2 * r)) < minAbs (block pi (2 * t)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Definition 12 counts the pairs $(s,S_j)$ with $s\\in S_i$ for some $i<j$, using $s\\ge m_j$ for $ros_B$",
+      "id": "ros-statistic",
+      "lean_fragment": "private def rosPairs (pi : Blocks) : Finset (ℤ × ℕ) :=\n  (candidates pi).filter fun p =>\n    (∃ i ∈ Finset.range p.2, p.1 ∈ block pi i) ∧\n      (minAbs (block pi p.2) : ℤ) ≤ p.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$0<s\\le M_j$ for $rcb_B$.",
+      "id": "rcb-statistic",
+      "lean_fragment": "private def rcbPairs (pi : Blocks) : Finset (ℤ × ℕ) :=\n  (candidates pi).filter fun p =>\n    (∃ i ∈ Finset.range p.2, p.1 ∈ block pi i) ∧\n      0 < p.1 ∧ p.1 ≤ (maxAbs (block pi p.2) : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "It fixes $0$ and sends $i$ to $n+1-i$ and $-i$ to $-(n+1-i)$ for $1\\le i\\le n$.",
+      "id": "signed-complement",
+      "lean_fragment": "private def complementLetter (n : ℕ) (z : ℤ) : ℤ :=\n  if z = 0 then 0 else if 0 < z then (n : ℤ) + 1 - z else -((n : ℤ) + 1 + z)\n\n/-- Complement every letter, retaining the original block order. -/\nprivate def complement (n : ℕ) (pi : Blocks) : Blocks :=\n  pi.map fun S => S.image (complementLetter n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "It then standardizes the complemented partition. Keep the zero block first, put the positive absolute minimum of each nonzero pair in its even-indexed block, and sort the pairs by increasing absolute minimum.",
+      "id": "standardization",
+      "lean_fragment": "private def orient (A B : Finset ℤ) : Finset ℤ × Finset ℤ :=\n  if (minAbs A : ℤ) ∈ A then (B, A) else (A, B)\n\n/-- Full standardization: orient every pair, then sort pairs by their common minimum. -/\nprivate def standardize (k : ℕ) (pi : Blocks) : Blocks :=\n  let pairs := (List.range k).map fun r =>\n    orient (block pi (2 * r + 1)) (block pi (2 * r + 2))\n  let ordered := pairs.mergeSort fun p q => minAbs p.2 ≤ minAbs q.2\n  block pi 0 :: ordered.flatMap (fun p => [p.1, p.2])\n\n/-- Lemma 19's map on the entire original domain, with no witness-specific branch. -/\nprivate def f (n k : ℕ) (pi : Blocks) : Blocks := standardize k (complement n pi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $n,k\\in\\mathbb N$ and every standard type B set partition $\\pi\\in S_B(\\langle n\\rangle,k)$, determine whether\n$$\nrcb_B(f(\\pi))=ros_B(\\pi)+k(k-1).\n$$",
+      "id": "pointwise-identity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ pi : Blocks, Standard n k pi →\n    rcb (f n k pi) = ros pi + k * (k - 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
+  "reading": {
+    "en": {
+      "contribution": "The target makes the universal pointwise assertion explicit, by defining its full partition domain, both pair counts and the map f. The statement permits verification in either direction.",
+      "credit": "Amrita Acharyya posed this assertion in arXiv:2404.14439v1, Conjecture 20, first sentence, corresponding to journal Conjecture 3.16. Definition 7 credits Sagan and Swanson and the statistics adapt Steingrímsson’s work.",
+      "motivation": "A partition-level identity would account for a constant shift between the two signed block statistics under the paper’s complement and standardization map. Summing such an identity over that bijection would yield the displayed generating-function formula via the inversion generating function.",
+      "statement": "For every $n,k\\in\\mathbb N$ and every standard type B set partition $\\pi\\in S_B(\\langle n\\rangle,k)$, determine whether\n$$\nrcb_B(f(\\pi))=ros_B(\\pi)+k(k-1).\n$$\n\nWrite $m_j=\\min_{x\\in S_j}|x|$ and $M_j=\\max_{x\\in S_j}|x|$ for the blocks of the partition on which a statistic is evaluated. Definition 12 counts the pairs $(s,S_j)$ with $s\\in S_i$ for some $i<j$, using $s\\ge m_j$ for $ros_B$ and $0<s\\le M_j$ for $rcb_B$.\n\nThe map $f$ first complements every letter as in Definition 13. It fixes $0$ and sends $i$ to $n+1-i$ and $-i$ to $-(n+1-i)$ for $1\\le i\\le n$. It then standardizes the complemented partition. Keep the zero block first, put the positive absolute minimum of each nonzero pair in its even-indexed block, and sort the pairs by increasing absolute minimum.",
+      "title": "The Pointwise Equality in Acharyya’s Conjecture 20 for Type B Set Partitions"
+    },
+    "zh": {
+      "contribution": "冻结目标定义完整的标准 B 型划分域、两项有符号数与块的计数以及取补标准化映射，使逐点等式可接受正证或否证。",
+      "credit": "Amrita Acharyya 在 arXiv:2404.14439v1 猜想 20 首句提出该等式，期刊版对应猜想 3.16 首句。定义 7 归功于 Sagan 与 Swanson，相关统计量改编自 Steingrímsson。",
+      "motivation": "论文考察取补并标准化后，两个有符号分块统计量是否在每个划分上相差同一个量。若该逐点等式成立，沿双射求和并应用逆序数生成函数便可推出文中的生成函数公式。",
+      "statement": "对任意 $n,k\\in\\mathbb N$ 和任意标准 B 型集合划分 $\\pi\\in S_B(\\langle n\\rangle,k)$，判断下列逐点等式是否成立。\n$$\nrcb_B(f(\\pi))=ros_B(\\pi)+k(k-1).\n$$\n\n对于所计算统计量的划分中的每个块 $S_j$，记 $m_j=\\min_{x\\in S_j}|x|$、$M_j=\\max_{x\\in S_j}|x|$。定义 12 统计满足 $s\\in S_i$（某个 $i<j$）的数与块对 $(s,S_j)$。$ros_B$ 要求 $s\\ge m_j$，$rcb_B$ 要求 $0<s\\le M_j$。\n\n映射 $f$ 先按定义 13 逐元素取补。它固定 $0$，并对 $1\\le i\\le n$ 将 $i$ 送到 $n+1-i$，将 $-i$ 送到 $-(n+1-i)$。随后将取补后的划分标准化。零块仍置于首位，每对非零块的正绝对最小值置于偶数下标的块中，再按绝对最小值递增排列各对块。",
+      "title": "Acharyya 猜想 20 的逐点等式（B 型集合划分）"
+    }
+  },
+  "repository": "lean4human/L4H-20261207-223148-A1F1-AcharyyaConjecture20PointwiseEquality",
+  "review_scope": {
+    "boundary_cases": "At n=0 the only admissible k is zero. At k=0 both statistics and the shift vanish for the single full zero block. For any admissible input, out-of-bounds access and empty extrema cannot affect the calculations.",
+    "correspondence": {
+      "conclusion": "The expression is the universal positive equation with rcb on f(π), ros on π and the shift k(k−1).",
+      "correspondence": "The two finite filters encode (s,S_j) by (s,j). Complement preserves signed pairs and disjointness, and positive minima determine both the orientation and the unique order after complementation.",
+      "definitions": "Definition 7 fixes the signed block structure and standard order. Definition 12(1) and (4) fix both inclusive signed pair counts, with the maximum defined just before Definition 12. Definition 13 and Lemma 19 fix the signed complement and its standardization.",
+      "hypotheses": "Standard implements exactly the partition of the closed signed interval into 2k+1 nonempty disjoint blocks with the zero, partner, orientation and minimum-order conditions.",
+      "reviewer": "site-review-tmTlizsCwMSSC2IVNkHvMM7BrrzaDXz3mAPM5rrh6Ss",
+      "scope": "The fixed-version first sentence of Conjecture 20 has the same pointwise scope as the journal’s Conjecture 3.16 first sentence. The subsequent generating-function assertion and the separate results in Lemma 19 have their own scope.",
+      "source_statement": "Thmtheorem20 “We have that rcb_{B}(f(\\pi))=ros_{B}(\\pi)+k(k-1) for all \\pi\\in S_{B}(\\langle n\\rangle,k) .”"
+    },
+    "dependencies": "The frozen Lean target imports Mathlib finset extrema, finset cardinality, integer intervals and list sorting. It builds its own source definitions on those imports. The paper dependencies are Definitions 7, 12(1), 12(4), 13 and Lemma 19.",
+    "domains": "Natural n and k, signed integer letters in [−n,n], nonempty finite signed blocks, and zero-based finite block positions. Nonemptiness and disjointness imply k≤n.",
+    "nonvacuity": "For any 0≤k≤n take the singleton negative/positive pairs for 1 through k and put the other letters, including zero, in S₀. The admissible n=3,k=1 mixed-sign example also gives genuinely different counts.",
+    "preparer": "site-publication-f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
+    "reviewer": "site-review-tmTlizsCwMSSC2IVNkHvMM7BrrzaDXz3mAPM5rrh6Ss",
+    "source_sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3",
+    "target_digest": "b5fe2050df5b83f02945671b87a29906f4370ef3d1398afe0ce7f2ce78103cac"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Amrita Acharyya"
+    ],
+    "locator": "arXiv:2404.14439v1, §2, Conjecture 20, first sentence. Definitions 7, 12(1), 12(4), 13 and Lemma 19 supply the domain, statistics and map.",
+    "path": "README.md",
+    "prior_credit": "Acharyya poses the pointwise assertion. Definition 7 credits Bruce E. Sagan and Joshua P. Swanson for the signed-partition conventions. Definition 12 adapts statistics of Einar Steingrímsson.",
+    "revision": "f5dbbbd3cb6a9c36d93119ece6b5993a9b546091",
+    "sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3"
+  },
+  "source_digest": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3",
+  "sources": {
+    "README.md": {
+      "sha256": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Finset.Max\nimport Mathlib.Data.Finset.Card\nimport Mathlib.Data.Int.Interval\nimport Mathlib.Data.List.Sort\n\n/-! Amrita Acharyya, arXiv:2404.14439v1, Conjecture 20, pointwise equality.\nThe definitions use Definitions 7, 12(1), 12(4), 13 and Lemma 19. -/\n\n/-- An ordered list of signed blocks; admissibility is imposed by `Standard`. -/\nprivate abbrev Blocks := List (Finset ℤ)\n\n/-- Zero-based block access, with an empty default outside the list. -/\nprivate def block (pi : Blocks) (i : ℕ) : Finset ℤ := pi[i]?.getD ∅\n\n/-- The minimum of the absolute values; the empty-set default is irrelevant. -/\nprivate def minAbs (S : Finset ℤ) : ℕ := (S.image Int.natAbs).min.untopD 0\n\n/-- The maximum of the absolute values. -/\nprivate def maxAbs (S : Finset ℤ) : ℕ := S.sup Int.natAbs\n\n/-- Negate every signed letter of a block. -/\nprivate def negate (S : Finset ℤ) : Finset ℤ := S.image fun z => -z\n\n/-- All source conditions for membership in S_B(<n>,k), including standard order. -/\nprivate def Standard (n k : ℕ) (pi : Blocks) : Prop :=\n  pi.length = 2 * k + 1 ∧\n  (∀ i ∈ Finset.range pi.length, (block pi i).Nonempty) ∧\n  (∀ i ∈ Finset.range pi.length, ∀ j ∈ Finset.range pi.length,\n    i ≠ j → Disjoint (block pi i) (block pi j)) ∧\n  ((Finset.range pi.length).biUnion (block pi) = Finset.Icc (-(n : ℤ)) (n : ℤ)) ∧\n  0 ∈ block pi 0 ∧ negate (block pi 0) = block pi 0 ∧\n  (∀ r ∈ Finset.range k, block pi (2 * r + 2) = negate (block pi (2 * r + 1))) ∧\n  (∀ r ∈ Finset.range k, (minAbs (block pi (2 * r + 2)) : ℤ) ∈\n    block pi (2 * r + 2)) ∧\n  minAbs (block pi 0) = 0 ∧\n  (∀ r ∈ Finset.range (k + 1), ∀ t ∈ Finset.range (k + 1), r < t →\n    minAbs (block pi (2 * r)) < minAbs (block pi (2 * t)))\n\n/-- Definition 13: signed complement fixes zero and preserves the sign. -/\nprivate def complementLetter (n : ℕ) (z : ℤ) : ℤ :=\n  if z = 0 then 0 else if 0 < z then (n : ℤ) + 1 - z else -((n : ℤ) + 1 + z)\n\n/-- Complement every letter, retaining the original block order. -/\nprivate def complement (n : ℕ) (pi : Blocks) : Blocks :=\n  pi.map fun S => S.image (complementLetter n)\n\n/-- Orient a paired odd/even block so that its positive absolute minimum is even. -/\nprivate def orient (A B : Finset ℤ) : Finset ℤ × Finset ℤ :=\n  if (minAbs A : ℤ) ∈ A then (B, A) else (A, B)\n\n/-- Full standardization: orient every pair, then sort pairs by their common minimum. -/\nprivate def standardize (k : ℕ) (pi : Blocks) : Blocks :=\n  let pairs := (List.range k).map fun r =>\n    orient (block pi (2 * r + 1)) (block pi (2 * r + 2))\n  let ordered := pairs.mergeSort fun p q => minAbs p.2 ≤ minAbs q.2\n  block pi 0 :: ordered.flatMap (fun p => [p.1, p.2])\n\n/-- Lemma 19's map on the entire original domain, with no witness-specific branch. -/\nprivate def f (n k : ℕ) (pi : Blocks) : Blocks := standardize k (complement n pi)\n\n/-- Every possible (signed letter, target-block index) pair. -/\nprivate def candidates (pi : Blocks) : Finset (ℤ × ℕ) :=\n  ((Finset.range pi.length).biUnion (block pi)).product (Finset.range pi.length)\n\n/-- Definition 12(1), with a signed comparison and the inclusive lower bound. -/\nprivate def rosPairs (pi : Blocks) : Finset (ℤ × ℕ) :=\n  (candidates pi).filter fun p =>\n    (∃ i ∈ Finset.range p.2, p.1 ∈ block pi i) ∧\n      (minAbs (block pi p.2) : ℤ) ≤ p.1\n\n/-- Definition 12(4), including positivity and the inclusive upper bound. -/\nprivate def rcbPairs (pi : Blocks) : Finset (ℤ × ℕ) :=\n  (candidates pi).filter fun p =>\n    (∃ i ∈ Finset.range p.2, p.1 ∈ block pi i) ∧\n      0 < p.1 ∧ p.1 ≤ (maxAbs (block pi p.2) : ℤ)\n\n/-- The source right-opener-smaller statistic. -/\nprivate def ros (pi : Blocks) : ℕ := (rosPairs pi).card\n\n/-- The source right-closer-bigger statistic. -/\nprivate def rcb (pi : Blocks) : ℕ := (rcbPairs pi).card\n\n/-- The full original universal pointwise assertion, over all source parameters. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ pi : Blocks, Standard n k pi →\n    rcb (f n k pi) = ros pi + k * (k - 1)\n",
+    "state": "preparing",
+    "target_digest": "b5fe2050df5b83f02945671b87a29906f4370ef3d1398afe0ce7f2ce78103cac"
+  },
+  "target_id": "proposition"
+}
