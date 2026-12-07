@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n=k=0 the list [{0}] is valid. Counting 2*k+1 disjoint nonempty blocks inside 2*n+1 letters already rules out k>n.",
+      "clause": "partition-domain",
+      "conclusion": "The Lean prefix presents exactly the partition and size requirements of S_B(⟨n⟩,k).",
+      "definitions": "Blocks is List (Finset ℤ). block is zero-based lookup via pi[i]?.getD ∅. The interval Finset.Icc includes both signed endpoints, and biUnion takes every block.",
+      "dependencies": "Uses natural list indices, finite sets of integers and the Mathlib closed integer interval.",
+      "hypotheses": "Length 2*k+1, nonempty sets at all valid positions, pairwise disjointness for unequal positions, and equality of the union with the full interval.",
+      "nonvacuity": "For every n and 0≤k≤n, put zero and both signs of k+1,…,n in S₀, and take S_(2r−1)={−r}, S_(2r)={r} for 1≤r≤k.",
+      "quantifiers": "All natural n,k and all zero-indexed block lists. The two disjointness indices range over every valid position.",
+      "scope_and_credit": "Thmtheorem7 “A signed or type B partition is a partition of the set \\langle n\\rangle=\\{-n,\\cdots-1,0,1,\\cdots n\\}” S2.p2 “Let S_{B}(\\langle n\\rangle,k) denote the set of all type B partitions of \\langle n\\rangle with 2k+1 blocks in standard form.” Definition 7 credits Sagan and Swanson. Its explicit 2k+1 description and indices through 2k fix the length despite the earlier schematic S₀/…/S_k.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At k=0 the pair requirement is empty and the zero block is the whole interval. A nonzero block cannot contain both signs of one letter, since it would intersect its negative partner.",
+      "clause": "signed-blocks",
+      "conclusion": "Zero is fixed as the first block and the remaining adjacent blocks are negative partners, as required by Definition 7.",
+      "definitions": "negate is Finset.image of integer negation. Closure of the zero block under negation and equality to its negation are equivalent by involutivity.",
+      "dependencies": "Integer negation and injective negation images of Finsets.",
+      "hypotheses": "The partition conditions imply all displayed indices are valid, and zero occurs exclusively in S₀.",
+      "nonvacuity": "For n=2,k=1, [{−2,0,2},{−1},{1}] satisfies the signed-block requirements and standard form.",
+      "quantifiers": "Index 0 is distinguished. For r∈range k the Lean positions 2*r+1 and 2*r+2 correspond to paper pair number r+1.",
+      "scope_and_credit": "Thmtheorem7 “0\\in S_{0} and if i\\in S_{0} , then \\bar{i}\\in S_{0}” Thmtheorem7 “for i\\geq 1 we have S_{2i}=-S_{2i-1} , where -S=\\{-s|s\\in S\\} .”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero block has minimum zero and can have positive maximum. Singleton blocks have equal extrema. The empty-set minimum default is outside the evaluated domain.",
+      "clause": "absolute-extrema",
+      "conclusion": "The Lean numbers have exactly the paper’s meanings for m_j and M_j.",
+      "definitions": "Int.natAbs is the integer absolute value in ℕ. Finset.image followed by min takes m_j. Finset.sup of Int.natAbs takes M_j.",
+      "dependencies": "Mathlib finite extrema and natural absolute values.",
+      "hypotheses": "Every relevant block is nonempty. Negating a block preserves the set of absolute values.",
+      "nonvacuity": "For [{0},{−1,2,3},{1,−2,−3}], the paired minima are 1 and paired maxima are 3.",
+      "quantifiers": "Each valid block contributes its own minimum and maximum; the same definitions apply to the input and image of f.",
+      "scope_and_credit": "S2.p2 “Let |S|=\\{|s|:s\\in S\\} , so that |S_{2i}|=|S_{2i-1}| for i\\geq 1 . For all i we let m_{i}=min|S_{i}| .” S2.p3 “To do this, we can further define M_{i}=max|S_{i}| , like m_{i} .”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "m₀=0 and 0∈S₀ together supply the i=0 instance of the paper’s condition (3). For k=0 the strict comparisons are vacuous.",
+      "clause": "standard-order",
+      "conclusion": "Even blocks contain their positive minimum and the even-index minimum chain begins at zero.",
+      "definitions": "minAbs is cast back to ℤ for membership. By transitivity, pairwise strict order is equivalent to the displayed chain of consecutive even-block minima.",
+      "dependencies": "Definition 7 signed-block hypotheses and arithmetic order on ℕ.",
+      "hypotheses": "A nonzero pair consists of nonempty disjoint negative partners. They share absolute values, and exactly one member contains the positive absolute minimum.",
+      "nonvacuity": "At n=k=2 the singleton pairs for 1 and 2 yield minima 0<1<2.",
+      "quantifiers": "The orientation ranges over all k nonzero pairs. The order compares every r<t in range (k+1), including the zero block.",
+      "scope_and_credit": "Thmtheorem7 “for i\\geq 1 we have S_{2i}=-S_{2i-1} , where -S=\\{-s|s\\in S\\} .” S2.p2 “m_{2i}\\in S_{2i} for all i , and 4 0=m_{0}<m_{2}<m_{4}<\\cdots<m_{2k}”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "j=0 has an empty predecessor range. For j>0, m_j>0 already excludes zero and negative letters. On the standard domain the positive minimum lies in the even partner, at j or later, so equality contributes no ros pairs. The Lean inequality still preserves the paper’s inclusive rule on ordered partitions.",
+      "clause": "ros-statistic",
+      "conclusion": "The count retains the inclusive lower bound on the signed letter s.",
+      "definitions": "rosPairs filters the candidates with the existential source block and signed comparison m_j≤s. ros takes Finset.card (line 78). Nonempty disjoint blocks make (s,j) a unique coordinate for (s,S_j).",
+      "dependencies": "block, candidates, minAbs, finite filter and cardinality.",
+      "hypotheses": "The input is a standard type B partition, hence an ordered type B partition to which Definition 12 applies.",
+      "nonvacuity": "For [{0},{−1,2,3},{1,−2,−3}] the count is 2, from (2,2) and (3,2).",
+      "quantifiers": "candidates is the union of letters crossed with every valid target index j. Finset.range j implements all possible i<j.",
+      "scope_and_credit": "Thmtheorem12 “ros_{B}\\pi=\\#\\{(s,S_{j})|s\\in S_{i} for some i<j and s\\geq m_{j}\\}” Definition 8 uses the same pair rule for inversions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and negative letters fail positivity. j=0 has no eligible predecessor. When k=0 the count vanishes.",
+      "clause": "rcb-statistic",
+      "conclusion": "The count includes a positive signed letter equal to the receiving block’s maximum absolute value.",
+      "definitions": "rcbPairs imposes positivity and the signed inclusive bound s≤M_j. rcb takes Finset.card (line 81).",
+      "dependencies": "block, candidates, maxAbs, finite filter and cardinality.",
+      "hypotheses": "The image f(π) is standard because complement preserves the signed partition and orientation and sorting restore the standard order.",
+      "nonvacuity": "For [{0},{3,−2,−1},{−3,2,1}] the count is 1, and the contributing pair (3,2) uses equality at the upper bound.",
+      "quantifiers": "The image partition contributes every signed letter and every valid target index, with an earlier source position i<j.",
+      "scope_and_credit": "S2.p3 “To do this, we can further define M_{i}=max|S_{i}| , like m_{i} .” Thmtheorem12 “rcb_{B}\\pi=\\#\\{(s,S_{j})|s\\in S_{i} for some i<j and s\\leq M_{j} and s>0\\}”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=0 only the fixed-zero branch is used. For n>0 the endpoint magnitudes 1 and n exchange.",
+      "clause": "signed-complement",
+      "conclusion": "This is Definition 13’s signed complement, carrying the same block partition data into the input of standardization.",
+      "definitions": "For z=−i the third branch gives −(n+1−i). complement uses Finset.image in every block and List.map preserves positions.",
+      "dependencies": "Integer arithmetic and the list map and finite image operations.",
+      "hypotheses": "Standard covers the complete signed interval. On this interval complementLetter is an involutive bijection commuting with negation.",
+      "nonvacuity": "At n=3 the signed map exchanges magnitude 1 with magnitude 3 and fixes magnitude 2.",
+      "quantifiers": "The rule acts on every letter in each block. On the support −n,…,n the nonzero absolute values run from 1 to n.",
+      "scope_and_credit": "Thmtheorem13 “\\pi^{c} is obtained by replacing any positive i by n+1-i , and \\bar{i} by \\overline{n+1-i} and keeping 0 the same.”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With k=0 only the complemented zero block is returned. For k=1 orientation may swap the two blocks within the single pair; arbitrary k permits sorting all pairs.",
+      "clause": "standardization",
+      "conclusion": "The output has the same complemented blocks in the unique order satisfying Definition 7. The non-strict comparator yields strict growth because the keys of different pairs are distinct.",
+      "definitions": "orient swaps (A,B) exactly if the positive common minimum is in A. mergeSort compares the even members’ minima, and flatMap writes each odd member followed by its even member. f calls standardize on complement.",
+      "dependencies": "Definitions 7 and 13 and Lemma 19, together with List.range, mergeSort and flatMap.",
+      "hypotheses": "Complement is a signed bijection so it preserves disjointness, nonemptiness, the zero block and partner relations. A and −A have identical absolute supports. Two different pairs cannot share an absolute minimum because each pair contains both signs of every magnitude in its support.",
+      "nonvacuity": "For n=2 and k=2, singleton pairs for 1 then 2 have complemented minima 2 then 1, so sorting restores ascending order. The n=3,k=1 example exercises an orientation swap.",
+      "quantifiers": "Every one of the k pairs is oriented and participates in the global sort. The zero block remains first.",
+      "scope_and_credit": "Thmtheorem19 “Let f(\\pi) be the function given by taking the standardization of \\pi^{c} for any \\pi\\in S_{B}(\\langle n\\rangle,k) .” The Lean definition represents the map used in the conjecture. Lemma 19’s bijection and involution statements are separate theorem statements.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Natural subtraction agrees after multiplication with k(k−1) at k=0 because the factor k is zero, and k−1 is already nonnegative for k≥1. For every n at k=0 both counts and the shift are zero.",
+      "clause": "pointwise-identity",
+      "conclusion": "The proposition fixes the positive equality rcb_B(f(π))=ros_B(π)+k(k−1) and allows deciding it by a proof or a disproof.",
+      "definitions": "rcb evaluates the standardized complement; ros evaluates the original partition; both statistics and the shift are natural numbers.",
+      "dependencies": "Definition 7, Definitions 12(1) and 12(4), Definition 13 and Lemma 19. Mathlib supplies the finite structures and operations.",
+      "hypotheses": "The antecedent is precisely Standard n k pi. The domain makes the relevant list access and block extrema valid.",
+      "nonvacuity": "The admissible n=3,k=1 partition [{0},{−1,2,3},{1,−2,−3}] gives image [{0},{3,−2,−1},{−3,2,1}] and compares 1 with 2.",
+      "quantifiers": "∀ n k : ℕ, ∀ pi : Blocks with Standard n k pi, exactly all source parameters and every element of S_B(⟨n⟩,k).",
+      "scope_and_credit": "Thmtheorem20 “We have that rcb_{B}(f(\\pi))=ros_{B}(\\pi)+k(k-1) for all \\pi\\in S_{B}(\\langle n\\rangle,k) .” This is Acharyya’s first sentence of Conjecture 20, repeated as the first sentence of journal Conjecture 3.16. The following generating-function formula is a second assertion.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "227bdad58344eecae73a5526df2d0e5ab9faa79b1ab45e8cf478c893f90e516f",
+  "repository": "lean4human/L4H-20261207-223148-A1F1-AcharyyaConjecture20PointwiseEquality",
+  "reviewer_operation": "site-review-tmTlizsCwMSSC2IVNkHvMM7BrrzaDXz3mAPM5rrh6Ss",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I read the fixed arXiv HTML and compared its first sentence of Conjecture 20 with the frozen README and every target definition. Definition 7 supplies all domain conditions, including the index-zero case of orientation. Definition 12 and the preceding maximum convention supply both pair counts. Definition 13 and Lemma 19 fix the complement followed by unique standardization. The target quantifies over the full domain and its equation is the paper’s pointwise equation with the same shift, including k=0. The next sentence introduces the generating-function formula as a consequence, which is a separate mathematical assertion. The journal text confirms the same first-sentence assertion under Conjecture 3.16.",
+  "source_digest": "1eaab180810b8e71ca52c360dddb281c2a25f55c205e767b76def287c8044dd3",
+  "target_id": "proposition"
+}
